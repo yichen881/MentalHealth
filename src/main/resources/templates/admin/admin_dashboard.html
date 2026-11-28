@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员仪表盘</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="admin-body">
+<div class="admin-container">
+    <!-- 侧边栏 -->
+    <aside class="admin-sidebar">
+        <div class="admin-logo">
+            <div class="admin-badge">管理后台</div>
+        </div>
+        <nav class="admin-nav">
+            <a href="/admin/dashboard" class="nav-item active">
+                <span class="nav-icon">📊</span>
+                <span>仪表盘</span>
+            </a>
+            <a href="/admin/users" class="nav-item">
+                <span class="nav-icon">👥</span>
+                <span>用户管理</span>
+            </a>
+            <a href="/admin/articles" class="nav-item">
+                <span class="nav-icon">📝</span>
+                <span>文章管理</span>
+            </a>
+            <div class="nav-divider"></div>
+            <a href="/" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span>返回首页</span>
+            </a>
+        </nav>
+
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="admin-main">
+        <!-- 顶部栏 -->
+        <div class="admin-topbar">
+            <div class="topbar-title">
+                <h1>仪表盘</h1>
+                <p>查看系统运营数据概览</p>
+            </div>
+            <div class="topbar-user">
+                <div class="user-info">
+                    <span class="user-avatar">👤</span>
+                    <span class="user-name" sec:authentication="name"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-content">
+                    <div class="stat-value" th:text="${stats.get('userCount')}">0</div>
+                    <div class="stat-label">总用户数</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎓</div>
+                <div class="stat-content">
+                    <div class="stat-value" th:text="${stats.get('studentCount')}">0</div>
+                    <div class="stat-label">学生</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💬</div>
+                <div class="stat-content">
+                    <div class="stat-value" th:text="${stats.get('counselorCount')}">0</div>
+                    <div class="stat-label">咨询师</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🛡️</div>
+                <div class="stat-content">
+                    <div class="stat-value" th:text="${stats.get('adminCount')}">0</div>
+                    <div class="stat-label">管理员</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📄</div>
+                <div class="stat-content">
+                    <div class="stat-value" th:text="${stats.get('articleCount')}">0</div>
+                    <div class="stat-label">文章总数</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 快捷操作区域 -->
+        <div class="quick-actions">
+            <h2>快捷操作</h2>
+            <div class="action-grid">
+                <a href="/admin/users" class="action-card">
+                    <div class="action-icon">👥</div>
+                    <div class="action-title">用户管理</div>
+                    <div class="action-desc">查看、编辑、管理用户</div>
+                </a>
+                <a href="/admin/users/create-counselor" class="action-card">
+                    <div class="action-icon">➕</div>
+                    <div class="action-title">新增咨询师</div>
+                    <div class="action-desc">创建咨询师账号</div>
+                </a>
+                <a href="/admin/articles" class="action-card">
+                    <div class="action-icon">📝</div>
+                    <div class="action-title">文章管理</div>
+                    <div class="action-desc">发布、编辑、删除文章</div>
+                </a>
+                <a href="/admin/articles/form" class="action-card">
+                    <div class="action-icon">✏️</div>
+                    <div class="action-title">发布文章</div>
+                    <div class="action-desc">撰写新的科普文章</div>
+                </a>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

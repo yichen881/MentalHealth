@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>首页</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="home-body">
+
+<!-- 导航栏 -->
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="nav-logo">
+      <a href="/" style="text-decoration: none; display: flex; align-items: center; gap: 8px;">
+
+      </a>
+    </div>
+    <div class="nav-links">
+      <a href="/" class="nav-link active">首页</a>
+      <a href="/articles" class="nav-link">心理科普</a>
+      <a href="/counselors" class="nav-link">咨询师</a>
+      <a href="/assessment" class="nav-link">心理测评</a>
+
+      <!-- 管理员后台入口（仅管理员可见） -->
+      <div sec:authorize="hasRole('ADMIN')">
+        <a href="/admin/dashboard" class="nav-link admin-link">📊 管理后台</a>
+      </div>
+
+      <!-- 未登录显示登录/注册 -->
+      <div sec:authorize="isAnonymous()">
+        <a href="/login" class="nav-btn">登录</a>
+        <a href="/register" class="nav-btn-primary">注册</a>
+      </div>
+
+      <!-- 已登录显示用户菜单 -->
+      <div sec:authorize="isAuthenticated()" class="nav-user">
+        <div sec:authorize="hasRole('STUDENT')">
+          <a href="/student/profile" class="nav-user-link">
+            <span class="user-avatar-small" th:text="${#strings.substring(#authentication.name, 0, 1)}"></span>
+            <span sec:authentication="name"></span>
+          </a>
+        </div>
+        <div sec:authorize="hasRole('COUNSELOR')">
+          <a href="/counselor/profile" class="nav-user-link">
+            <span class="user-avatar-small" th:text="${#strings.substring(#authentication.name, 0, 1)}"></span>
+            <span sec:authentication="name"></span>
+          </a>
+        </div>
+        <div sec:authorize="hasRole('ADMIN')">
+          <a href="/admin/dashboard" class="nav-user-link">
+            <span class="user-avatar-small" th:text="${#strings.substring(#authentication.name, 0, 1)}"></span>
+            <span sec:authentication="name"></span>
+          </a>
+        </div>
+        <a href="/logout" class="nav-logout">退出</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- 主内容 -->
+<main>
+  <!-- Hero 区域 -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">用心倾听，温暖陪伴</h1>
+      <p class="hero-subtitle">校园心理健康互助平台，为你的心灵护航</p>
+      <div sec:authorize="isAnonymous()">
+        <a href="/register" class="hero-btn">立即加入</a>
+      </div>
+      <div sec:authorize="isAuthenticated()">
+        <a href="/student/profile" class="hero-btn">进入个人中心</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 功能卡片区域 -->
+  <section class="features">
+    <div class="container">
+      <h2 class="section-title">平台服务</h2>
+      <p class="section-subtitle">为你提供全方位的心理支持与服务</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">📚</div>
+          <h3>心理科普</h3>
+          <p>专业心理学知识、情绪调节技巧、压力管理方法</p>
+          <a href="/articles" class="feature-link">了解更多 →</a>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💬</div>
+          <h3>咨询预约</h3>
+          <p>一对一心理咨询，专业咨询师为你答疑解惑</p>
+          <a href="/counselors" class="feature-link">立即预约 →</a>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>心理测评</h3>
+          <p>专业心理量表，科学了解自己的心理状态</p>
+          <a href="/assessment" class="feature-link">开始测评 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 心理小贴士 -->
+  <section class="tips">
+    <div class="container">
+      <h2 class="section-title">心理小贴士</h2>
+      <div class="tips-grid">
+        <div class="tip-card">
+          <p class="tip-text">“每天花10分钟进行深呼吸练习，可以有效缓解焦虑情绪。”</p>
+        </div>
+        <div class="tip-card">
+          <p class="tip-text">“保持规律的作息和运动，是维护心理健康的基础。”</p>
+        </div>
+        <div class="tip-card">
+          <p class="tip-text">“遇到困难时，主动寻求帮助是勇敢的表现。”</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 心理援助热线 -->
+  <section class="hotline">
+    <div class="container">
+      <h2 class="section-title">心理援助热线</h2>
+      <p class="section-subtitle">当你感到困扰时，请记得，总有人愿意倾听</p>
+      <div class="hotline-grid">
+        <!-- 教育部华中师范大学心理援助热线 -->
+        <div class="hotline-card">
+          <div class="hotline-badge">官方热线</div>
+          <h3 class="hotline-title">教育部华中师范大学心理援助热线</h3>
+          <div class="hotline-numbers">
+            <p><span class="hotline-number">40096 78920</span></p>
+            <p><span class="hotline-number">010-67440033</span></p>
+            <p><span class="hotline-number">027-59427263</span></p>
+          </div>
+          <p class="hotline-time">⏰ 工作时间：18:30 - 22:30</p>
+        </div>
+
+        <!-- 武汉市“心心语”心理援助热线 -->
+        <div class="hotline-card">
+          <div class="hotline-badge">24小时热线</div>
+          <h3 class="hotline-title">武汉市“心心语”心理援助热线</h3>
+          <div class="hotline-numbers">
+            <p><span class="hotline-number">027-85844666</span></p>
+            <p><span class="hotline-number">027-12320-1-2</span></p>
+          </div>
+          <p class="hotline-time">⏰ 工作时间：24小时</p>
+          <p class="hotline-org">（武汉市精神卫生中心）</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文章管理</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="admin-body">
+<div class="admin-container">
+    <!-- 侧边栏 -->
+    <aside class="admin-sidebar">
+        <div class="admin-logo">
+            <div class="admin-badge">管理后台</div>
+        </div>
+        <nav class="admin-nav">
+            <a href="/admin/dashboard" class="nav-item">📊 仪表盘</a>
+            <a href="/admin/users" class="nav-item">👥 用户管理</a>
+            <a href="/admin/articles" class="nav-item active">📝 文章管理</a>
+            <div class="nav-divider"></div>
+            <a href="/" class="nav-item">🏠 返回首页</a>
+        </nav>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <div class="topbar-title">
+                <h1>文章管理</h1>
+                <p>发布、编辑、管理科普文章</p>
+            </div>
+            <div class="topbar-user">
+                <div class="user-info">
+                    <span class="user-avatar">👤</span>
+                    <span class="user-name" sec:authentication="name"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 提示消息 -->
+        <div th:if="${success}" class="alert alert-success" style="margin-bottom: 20px;">
+            <span>✓</span> <span th:text="${message}">操作成功</span>
+        </div>
+        <div th:if="${error}" class="alert alert-error" style="margin-bottom: 20px;">
+            <span>⚠</span> <span th:text="${message}">操作失败</span>
+        </div>
+
+        <!-- 操作栏 -->
+        <div class="action-bar">
+            <a href="/admin/articles/form" class="btn-primary">
+                <span>➕</span> 发布文章
+            </a>
+        </div>
+
+        <!-- 文章表格 -->
+        <div class="table-container">
+            <table class="admin-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>标题</th>
+                    <th>分类</th>
+                    <th>浏览量</th>
+                    <th>状态</th>
+                    <th>创建时间</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="article : ${articles}">
+                    <td th:text="${article.id}">1</td>
+                    <td class="article-title" th:text="${article.title}">文章标题</td>
+                    <td><span class="category-badge" th:text="${article.category}">心理调节</span></td>
+                    <td class="view-count">👁️ <span th:text="${article.viewCount}">0</span></td>
+                    <td>
+                        <span class="status-badge" th:classappend="${article.isPublished} ? 'status-published' : 'status-draft'">
+                            <span th:text="${article.isPublished} ? '已发布' : '草稿'"></span>
+                        </span>
+                    </td>
+                    <td th:text="${article.createTime != null ? #temporals.format(article.createTime, 'yyyy-MM-dd') : '-'}">-</td>
+                    <td class="action-buttons">
+                        <a th:href="@{/admin/articles/form(id=${article.id})}" class="btn-edit">编辑</a>
+                        <a th:href="@{/admin/articles/toggle/{id}(id=${article.id})}" class="btn-toggle"
+                           th:classappend="${article.isPublished} ? 'btn-hide' : 'btn-publish'"
+                           onclick="return confirm('确定要${article.isPublished ? '隐藏' : '发布'}这篇文章吗？')">
+                            <span th:text="${article.isPublished} ? '隐藏' : '发布'"></span>
+                        </a>
+                        <a th:href="@{/admin/articles/delete/{id}(id=${article.id})}" class="btn-delete"
+                           onclick="return confirm('确定要删除这篇文章吗？此操作不可恢复！')">删除</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 空状态 -->
+        <div th:if="${articles.empty}" class="empty-state">
+            <div class="empty-icon">📝</div>
+            <p>暂无文章</p>
+            <a href="/admin/articles/form" class="btn-primary">发布第一篇</a>
+        </div>
+    </main>
+</div>
+
+<script>
+    // 3秒后自动隐藏提示消息
+    setTimeout(function() {
+        var alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            alert.style.transition = 'opacity 0.5s ease';
+            alert.style.opacity = '0';
+            setTimeout(function() {
+                if (alert.parentNode) {
+                    alert.parentNode.removeChild(alert);
+                }
+            }, 500);
+        });
+    }, 3000);
+</script>
+</body>
+</html>

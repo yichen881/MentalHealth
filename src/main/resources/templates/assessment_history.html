@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>我的测评记录</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* 全局美化样式 */
+        .content-wrap{padding:20px;}
+        .title-line{font-size:24px;font-weight:bold;color:#333;margin-bottom:25px;border-left:4px solid #409eff;padding-left:12px;}
+
+        /* 美化表格 */
+        .nice-table{
+            width:100%;
+            border-collapse:collapse;
+            background:#fff;
+            border-radius:10px;
+            overflow:hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .nice-table th{
+            background:#f5f7fa;
+            color:#666;
+            font-weight:600;
+            padding:16px 10px;
+            text-align:center;
+        }
+        .nice-table td{
+            padding:14px 10px;
+            text-align:center;
+            border-bottom:1px solid #f2f2f2;
+            color:#555;
+        }
+        .nice-table tr:hover{
+            background:#f9fbff;
+        }
+
+        /* 标签美化 */
+        .tag-sds{
+            background:#e8f4ff;
+            color:#409eff;
+            padding:4px 10px;
+            border-radius:20px;
+            font-size:13px;
+        }
+        .tag-sas{
+            background:#f3e8ff;
+            color:#9368e9;
+            padding:4px 10px;
+            border-radius:20px;
+            font-size:13px;
+        }
+
+        /* 空数据样式 */
+        .empty-box{
+            text-align:center;
+            padding:80px 0;
+            color:#999;
+            font-size:16px;
+        }
+        .btn-go{
+            display:inline-block;
+            margin-top:20px;
+            padding:8px 20px;
+            background:#409eff;
+            color:#fff;
+            border-radius:20px;
+            text-decoration:none;
+        }
+    </style>
+</head>
+<body class="profile-body">
+<div class="profile-container">
+
+    <!-- 侧边栏保持原样极简版 -->
+    <aside class="profile-sidebar">
+        <div class="avatar-section">
+            <div class="avatar-wrapper">
+                <img th:if="${user.avatar != null}" th:src="@{${user.avatar}}" alt="头像" class="avatar-img">
+                <div th:if="${user.avatar == null}" class="avatar-placeholder">
+                    <span th:text="${#strings.substring(user.username, 0, 1)}"></span>
+                </div>
+            </div>
+            <h3 th:text="${user.username}"></h3>
+            <form th:action="@{/student/upload-avatar}" method="post" enctype="multipart/form-data" class="avatar-upload-form">
+                <input type="file" name="avatarFile" accept="image/*" id="avatarInput" style="display:none">
+                <button type="button" class="btn-secondary btn-small" onclick="document.getElementById('avatarInput').click()">更换头像</button>
+                <button type="submit" class="btn-small" style="display:none" id="submitAvatar">上传</button>
+            </form>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/student/profile" class="nav-link">基本信息</a>
+            <a href="/student/change-password" class="nav-link">修改密码</a>
+            <a href="/student/appointments" class="nav-link">我的预约</a>
+            <a href="/articles/my-favorites" class="nav-link">我的收藏</a>
+            <a href="/assessment/history" class="nav-link active">我的测评记录</a>
+            <a href="/" class="nav-link">返回首页</a>
+        </nav>
+    </aside>
+
+    <!-- 主内容区域 -->
+    <main class="profile-main">
+        <div class="content-wrap">
+            <div class="title-line">我的测评记录</div>
+
+            <!-- 有记录 -->
+            <table class="nice-table" th:if="${not #lists.isEmpty(records)}">
+                <thead>
+                <tr>
+                    <th>测评时间</th>
+                    <th>测评类型</th>
+                    <th>原始分数</th>
+                    <th>标准分数</th>
+                    <th>结果等级</th>
+                    <th>专业建议</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="record : ${records}">
+                    <td th:text="${record.createTime}"></td>
+                    <td>
+                        <span class="tag-sds" th:if="${record.type == 'SDS'}">抑郁自评（SDS）</span>
+                        <span class="tag-sas" th:if="${record.type == 'SAS'}">焦虑自评（SAS）</span>
+                    </td>
+                    <td th:text="${record.rawScore}"></td>
+                    <td th:text="${record.standardScore}"></td>
+                    <td>
+                            <span th:class="${record.resultLevel == '正常' ? 'level-normal' : record.resultLevel == '轻度' ? 'level-mild' : record.resultLevel == '中度' ? 'level-moderate' : 'level-severe'}"
+                                  th:text="${record.resultLevel}"></span>
+                    </td>
+                    <td style="text-align:left;max-width:300px;" th:text="${record.suggestion}"></td>
+                </tr>
+                </tbody>
+            </table>
+
+            <!-- 无记录空页面 -->
+            <div class="empty-box" th:if="${#lists.isEmpty(records)}">
+                暂无任何测评记录
+                <br>
+                <a href="/assessment" class="btn-go">立即去测评</a>
+            </div>
+        </div>
+    </main>
+
+</div>
+</body>
+</html>

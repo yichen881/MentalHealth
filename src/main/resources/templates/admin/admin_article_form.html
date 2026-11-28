@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>编辑文章</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="admin-body">
+<div class="admin-container">
+  <aside class="admin-sidebar">
+    <div class="admin-logo">
+      <div class="admin-badge">管理后台</div>
+    </div>
+    <nav class="admin-nav">
+      <a href="/admin/dashboard" class="nav-item">📊 仪表盘</a>
+      <a href="/admin/users" class="nav-item">👥 用户管理</a>
+      <a href="/admin/articles" class="nav-item active">📝 文章管理</a>
+      <div class="nav-divider"></div>
+      <a href="/" class="nav-item">🏠 返回首页</a>
+    </nav>
+
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-title">
+        <h1 th:text="${article.id != null} ? '编辑文章' : '发布文章'"></h1>
+        <p th:text="${article.id != null} ? '修改文章内容' : '撰写新的科普文章'"></p>
+      </div>
+      <div class="topbar-user">
+        <div class="user-info">
+          <span class="user-avatar">👤</span>
+          <span class="user-name" sec:authentication="name"></span>
+        </div>
+      </div>
+    </div>
+    <!-- 提示消息 -->
+    <div th:if="${success}" class="alert alert-success" style="margin-bottom: 20px;">
+      <span>✓</span> <span th:text="${message}">操作成功</span>
+    </div>
+    <div th:if="${error}" class="alert alert-error" style="margin-bottom: 20px;">
+      <span>⚠</span> <span th:text="${message}">操作失败</span>
+    </div>
+    <div class="form-container">
+      <form th:action="@{/admin/articles/save}" method="post" th:object="${article}" class="admin-form">
+        <input type="hidden" th:field="*{id}">
+
+        <div class="form-row">
+          <div class="form-group half">
+            <label>标题 <span class="required">*</span></label>
+            <input type="text" th:field="*{title}" required placeholder="请输入文章标题">
+          </div>
+          <div class="form-group half">
+            <label>分类 <span class="required">*</span></label>
+            <select th:field="*{category}" required>
+              <option value="">请选择分类</option>
+              <option value="心理调节">心理调节</option>
+              <option value="压力缓解">压力缓解</option>
+              <option value="人际关系">人际关系</option>
+              <option value="情绪管理">情绪管理</option>
+              <option value="自我成长">自我成长</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>摘要</label>
+          <textarea th:field="*{summary}" rows="3" placeholder="简短描述文章内容..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>正文内容 <span class="required">*</span></label>
+          <textarea th:field="*{content}" rows="15" required placeholder="在这里编写文章内容，支持HTML格式..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group half">
+            <label>封面图URL</label>
+            <input type="text" th:field="*{coverImage}" placeholder="https://example.com/image.jpg">
+          </div>
+          <div class="form-group half">
+            <label>作者</label>
+            <input type="text" th:field="*{author}" placeholder="如：心理中心">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group half">
+            <label>是否发布</label>
+            <select th:field="*{isPublished}">
+              <option th:value="true">发布</option>
+              <option th:value="false">草稿</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 封面预览 -->
+        <div class="cover-preview" th:if="${article.coverImage != null and article.coverImage != ''}">
+          <label>封面预览</label>
+          <img th:src="@{${article.coverImage}}" alt="封面预览">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">保存</button>
+          <a href="/admin/articles" class="btn-secondary">取消</a>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+</body>
+</html>

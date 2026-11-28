@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>注册</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="login-body">
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <h2>创建学生账号</h2>
+            <p>加入心理健康互助社区</p>
+        </div>
+
+        <div th:if="${param.error}" class="alert alert-error">用户名已存在，请更换后重试</div>
+
+        <form th:action="@{/register}" method="post" class="login-form">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" name="username" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <!-- 删除角色选择下拉框 -->
+            <button type="submit" class="login-btn">注册</button>
+        </form>
+
+        <div class="login-footer">
+            <p>已有账号？<a href="/login">去登录</a></p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

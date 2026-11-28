@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>档期管理</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #f5f7fa; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+
+        /* 顶部导航栏 */
+        .counselor-navbar {
+            background: white;
+            padding: 12px 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .counselor-nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .counselor-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .counselor-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .counselor-nav-links a {
+            text-decoration: none;
+            color: #475569;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .counselor-nav-links a:hover {
+            color: #3b82f6;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 500;
+        }
+
+        .page-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px 24px; text-align: center; }
+        .page-header h1 { font-size: 28px; margin-bottom: 8px; }
+        .page-header p { font-size: 14px; opacity: 0.9; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+        .card { background: white; border-radius: 20px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+
+        .date-header { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 20px; }
+        .date-tab { flex-shrink: 0; width: 70px; padding: 10px 0; text-align: center; border-radius: 12px; cursor: pointer; border: 1px solid #e2e8f0; background: white; }
+        .date-tab.active { background: #3b82f6; color: white; border-color: #3b82f6; }
+        .date-tab .weekday { font-size: 11px; }
+        .date-tab .day { font-size: 16px; font-weight: 600; }
+
+        .schedule-table { width: 100%; border-collapse: collapse; }
+        .schedule-table th { text-align: center; padding: 12px; background: #f8fafc; font-size: 14px; font-weight: 600; }
+        .schedule-table td { padding: 8px; }
+        .slot-grid { display: flex; flex-direction: column; gap: 8px; }
+        .slot { padding: 10px; text-align: center; border-radius: 12px; font-size: 13px; border: 1px solid #e2e8f0; cursor: pointer; transition: all 0.2s; }
+        .slot.existing { background: #3b82f6; color: white; border-color: #3b82f6; }
+        .slot.existing:hover { background: #2563eb; }
+        .slot.empty { background: #f8fafc; color: #1e293b; }
+        .slot.empty:hover { background: #e0f2fe; border-color: #3b82f6; }
+
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #1e293b; color: white; padding: 12px 24px; border-radius: 40px; font-size: 14px; z-index: 1000; opacity: 0; transition: opacity 0.3s; }
+        .toast.show { opacity: 1; }
+
+        @media (max-width: 768px) {
+            .date-tab { width: 55px; }
+            .slot { padding: 6px; font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+<!-- 导航栏 -->
+<nav class="counselor-navbar">
+    <div class="counselor-nav-container">
+        <div class="counselor-logo">
+            <span>咨询师工作台</span>
+        </div>
+        <div class="counselor-nav-links">
+            <a href="/counselor/dashboard">工作台</a>
+            <a href="/counselor/schedules">档期管理</a>
+            <a href="/counselor/appointments/pending">预约审核</a>
+            <a href="/counselor/profile">个人中心</a>
+            <a href="/logout" style="color: #ef4444;">退出</a>
+        </div>
+    </div>
+    </div>
+</nav>
+
+<div class="page-header">
+    <h1>📅 档期管理</h1>
+    <p>点击灰色时段添加档期，点击蓝色时段删除档期</p>
+</div>
+
+<div class="container">
+    <div class="card">
+        <div id="dateHeader" class="date-header"></div>
+        <table class="schedule-table">
+            <thead>
+            <tr><th>上午</th><th>下午</th><th>晚间</th></tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td><div id="morningSlots" class="slot-grid"></div></div></td>
+    <td><div id="afternoonSlots" class="slot-grid"></div></div></td>
+<td><div id="eveningSlots" class="slot-grid"></div></div></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script th:inline="javascript">
+
+    // 时段分组（对称：每列3个时段）
+    var MORNING = ["09:00-09:50", "10:00-10:50", "11:00-11:50"];
+    var AFTERNOON = ["14:00-14:50", "15:00-15:50", "16:00-16:50"];
+    var EVENING = ["17:00-17:50", "19:00-19:50", "20:00-20:50"];
+
+    // 后端数据
+    var scheduleMap = /*[[${scheduleMap}]]*/ {};
+
+    // 生成日期列表（当天起未来14天）
+    var dates = [];
+    var today = new Date();
+    for (var i = 0; i < 14; i++) {
+        var d = new Date(today);
+        d.setDate(today.getDate() + i);
+        var year = d.getFullYear();
+        var month = (d.getMonth() + 1).toString().padStart(2, '0');
+        var day = d.getDate().toString().padStart(2, '0');
+        dates.push({
+            dateStr: year + '-' + month + '-' + day,
+            weekday: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()],
+            dayNum: day
+        });
+    }
+
+    var currentDate = dates[0] ? dates[0].dateStr : null;
+
+    function showToast(message, isSuccess) {
+        var toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.style.backgroundColor = isSuccess ? '#10b981' : '#ef4444';
+        toast.classList.add('show');
+        setTimeout(function() {
+            toast.classList.remove('show');
+        }, 2000);
+    }
+
+    // 渲染日期栏
+    function renderDateHeader() {
+        var container = document.getElementById('dateHeader');
+        container.innerHTML = '';
+        dates.forEach(function(d) {
+            var btn = document.createElement('div');
+            btn.className = 'date-tab';
+            if (d.dateStr === currentDate) btn.classList.add('active');
+            btn.innerHTML = '<div class="weekday">' + d.weekday + '</div><div class="day">' + d.dayNum + '</div>';
+            btn.onclick = (function(dateStr) { return function() { selectDate(dateStr); }; })(d.dateStr);
+            container.appendChild(btn);
+        });
+    }
+
+    // 选择日期
+    function selectDate(dateStr) {
+        currentDate = dateStr;
+        var tabs = document.querySelectorAll('.date-tab');
+        tabs.forEach(function(tab, idx) {
+            if (dates[idx].dateStr === dateStr) tab.classList.add('active');
+            else tab.classList.remove('active');
+        });
+        renderSlots();
+    }
+
+    // 渲染时段
+    function renderSlots() {
+        var slotsMap = scheduleMap[currentDate] || {};
+        renderSlotGroup('morningSlots', MORNING, slotsMap);
+        renderSlotGroup('afternoonSlots', AFTERNOON, slotsMap);
+        renderSlotGroup('eveningSlots', EVENING, slotsMap);
+    }
+
+    function renderSlotGroup(containerId, slotList, slotsMap) {
+        var container = document.getElementById(containerId);
+        container.innerHTML = '';
+        for (var i = 0; i < slotList.length; i++) {
+            var slot = slotList[i];
+            var hasSlot = slotsMap[slot] !== undefined;
+            var div = document.createElement('div');
+            div.className = 'slot';
+            div.textContent = slot;
+            if (hasSlot) {
+                div.classList.add('existing');
+                div.onclick = (function(slotName, slotId) {
+                    return function() { deleteSlot(slotId, slotName); };
+                })(slot, slotsMap[slot]);
+            } else {
+                div.classList.add('empty');
+                div.onclick = (function(slotName) {
+                    return function() { addSlot(slotName); };
+                })(slot);
+            }
+            container.appendChild(div);
+        }
+    }
+
+    // 添加档期
+    function addSlot(timeSlot) {
+    fetch('/counselor/schedules/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'date=' + encodeURIComponent(currentDate) + '&timeSlot=' + encodeURIComponent(timeSlot)
+    }).then(r => r.json()).then(data => {
+        if (data.success) {
+            if (!scheduleMap[currentDate]) scheduleMap[currentDate] = {};
+            scheduleMap[currentDate][timeSlot] = data.scheduleId;
+            renderSlots();
+            showToast('添加成功', true);
+        } else {
+            showToast(data.message, false);
+        }
+    }).catch(error => {
+        console.error("添加失败:", error);
+        showToast("网络错误，请重试", false);
+    });
+}
+
+    // 删除档期
+    function deleteSlot(slotId, timeSlot) {
+        if (!confirm('确定要删除这个档期吗？')) return;
+        fetch('/counselor/schedules/delete/' + slotId, { method: 'POST' })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                delete scheduleMap[currentDate][timeSlot];
+                if (Object.keys(scheduleMap[currentDate]).length === 0) {
+                    delete scheduleMap[currentDate];
+                }
+                renderSlots();
+                showToast('删除成功', true);
+            } else {
+                showToast(data.message, false);
+            }
+        });
+    }
+
+    // 初始化
+    renderDateHeader();
+    if (currentDate) renderSlots();
+</script>
+</body>
+</html>

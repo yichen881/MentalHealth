@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>拒绝预约 - 心晴驿站</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #f5f7fa; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+
+        .card { background: white; border-radius: 24px; padding: 32px; max-width: 500px; width: 90%; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+        .card h1 { font-size: 24px; margin-bottom: 8px; color: #1e293b; }
+        .card p { color: #64748b; margin-bottom: 24px; }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 500; color: #334155; margin-bottom: 8px; }
+        textarea { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 14px; resize: vertical; font-family: inherit; }
+        textarea:focus { outline: none; border-color: #ef4444; }
+
+        .button-group { display: flex; gap: 16px; margin-top: 24px; }
+        .btn-submit { background: #ef4444; color: white; border: none; padding: 12px 24px; border-radius: 40px; cursor: pointer; font-size: 14px; font-weight: 500; flex: 1; }
+        .btn-submit:hover { background: #dc2626; }
+        .btn-cancel { background: #f1f5f9; color: #475569; border: none; padding: 12px 24px; border-radius: 40px; cursor: pointer; font-size: 14px; font-weight: 500; text-decoration: none; text-align: center; flex: 1; }
+        .btn-cancel:hover { background: #e2e8f0; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>✗ 拒绝预约</h1>
+    <p>请填写拒绝理由，学生将看到此说明</p>
+
+    <form th:action="@{/counselor/appointment/reject/{id}(id=${appointmentId})}" method="post">
+        <div class="form-group">
+            <label>拒绝理由 <span style="color:#ef4444;">*</span></label>
+            <textarea name="rejectReason" rows="4" placeholder="请说明拒绝的原因（如：时间冲突、咨询师临时有事等）" required></textarea>
+        </div>
+        <div class="button-group">
+            <button type="submit" class="btn-submit">确认拒绝</button>
+            <a href="/counselor/appointments/pending" class="btn-cancel">返回</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

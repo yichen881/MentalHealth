@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>预约咨询师</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #f5f7fa; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 20px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .card { background: white; border-radius: 20px; padding: 24px; margin-bottom: 24px; }
+    .counselor-info { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #eef2f6; }
+    .counselor-info h2 { font-size: 24px; }
+    .date-header { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 20px; }
+    .date-tab { flex-shrink: 0; width: 70px; padding: 10px 0; text-align: center; border-radius: 12px; cursor: pointer; border: 1px solid #ddd; background: white; }
+    .date-tab.active { background: #3b82f6; color: white; }
+    .schedule-table { width: 100%; border-collapse: collapse; }
+    .schedule-table th { text-align: center; padding: 12px; background: #f1f5f9; }
+    .slot-grid { display: flex; flex-direction: column; gap: 8px; }
+    .slot { padding: 10px; text-align: center; border-radius: 12px; border: 1px solid #ddd; cursor: pointer; }
+    .slot.available { background: #3b82f6; color: white; }
+    .slot.unavailable { background: #f1f5f9; color: #999; cursor: not-allowed; }
+    .selected-info { background: #eff6ff; padding: 14px; border-radius: 16px; margin-bottom: 20px; }
+    .form-group textarea { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #ddd; }
+    .btn-submit { width: 100%; padding: 14px; background: #3b82f6; color: white; border: none; border-radius: 40px; margin-top: 20px; cursor: pointer; }
+    .back-btn { display: inline-block; background: white; padding: 8px 20px; border-radius: 40px; text-decoration: none; margin-bottom: 20px; color: #3b82f6; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <a href="/counselors" class="back-btn">← 返回咨询师列表</a>
+
+  <div class="card">
+    <div class="counselor-info" th:if="${counselor != null}">
+      <h2 th:text="${counselor.username}"></h2>
+      <p th:text="${counselor.title != null ? counselor.title : '心理咨询师'}"></p>
+    </div>
+
+    <div id="dateHeader" class="date-header"></div>
+
+    <table class="schedule-table">
+      <thead><tr><th>上午</th><th>下午</th><th>晚间</th></tr></thead>
+      <tbody>
+      <tr>
+        <td><div id="morningSlots" class="slot-grid"></div></td>
+        <td><div id="afternoonSlots" class="slot-grid"></div></td>
+        <td><div id="eveningSlots" class="slot-grid"></div></td>
+      </tr>
+      </tbody>
+    </table>
+
+    <div id="formSection" style="display: none;">
+      <div id="selectedInfo" class="selected-info"></div>
+      <form th:action="@{/appointment/create}" method="post">
+        <input type="hidden" id="scheduleId" name="scheduleId">
+        <div class="form-group">
+          <textarea name="reason" rows="4" placeholder="请简要说明你希望咨询的问题..." required></textarea>
+        </div>
+        <button type="submit" class="btn-submit">确认预约</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script th:inline="javascript">
+  // 接收后端数据
+  var scheduleMap = /*[[${scheduleMap}]]*/ {};
+  var dates = /*[[${dates}]]*/ [];
+
+  console.log("========== 预约页面数据 ==========");
+  console.log("dates:", dates);
+  console.log("dates长度:", dates.length);
+  console.log("scheduleMap:", scheduleMap);
+
+  // 时段定义
+  var morningSlots = ["09:00-09:50", "10:00-10:50", "11:00-11:50"];
+  var afternoonSlots = ["14:00-14:50", "15:00-15:50", "16:00-16:50"];
+  var eveningSlots = ["17:00-17:50", "19:00-19:50", "20:00-20:50"];
+
+  var currentDate = null;
+
+  // 选择第一个有档期的日期
+  if (dates.length > 0) {
+      for (var i = 0; i < dates.length; i++) {
+          var dateStr = dates[i].date;
+          if (scheduleMap[dateStr] && Object.keys(scheduleMap[dateStr]).length > 0) {
+              currentDate = dateStr;
+              break;
+          }
+      }
+      if (!currentDate) {
+          currentDate = dates[0].date;
+      }
+  }
+
+  console.log("当前选中日期:", currentDate);
+
+  function renderDateHeader() {
+      var container = document.getElementById('dateHeader');
+      if (!container) return;
+      container.innerHTML = '';
+
+      for (var i = 0; i < dates.length; i++) {
+          var d = dates[i];
+          var btn = document.createElement('div');
+          btn.className = 'date-tab';
+          if (d.date === currentDate) btn.classList.add('active');
+          btn.innerHTML = '<div>' + d.weekday + '</div><div>' + d.month + '/' + d.day + '</div>';
+          btn.onclick = (function(date) { return function() { selectDate(date); }; })(d.date);
+          container.appendChild(btn);
+      }
+      console.log("日期栏渲染完成");
+  }
+
+  function selectDate(date) {
+      console.log("选中日期:", date);
+      currentDate = date;
+
+      var tabs = document.querySelectorAll('.date-tab');
+      for (var i = 0; i < tabs.length; i++) {
+          if (dates[i] && dates[i].date === date) {
+              tabs[i].classList.add('active');
+          } else {
+              tabs[i].classList.remove('active');
+          }
+      }
+
+      renderSlots();
+      document.getElementById('formSection').style.display = 'none';
+  }
+
+  function renderSlots() {
+      var slots = scheduleMap[currentDate] || {};
+      console.log("当前日期档期:", currentDate, slots);
+
+      renderSlotGroup('morningSlots', morningSlots, slots);
+      renderSlotGroup('afternoonSlots', afternoonSlots, slots);
+      renderSlotGroup('eveningSlots', eveningSlots, slots);
+  }
+
+  function renderSlotGroup(containerId, slotList, slotsMap) {
+      var container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+
+      for (var i = 0; i < slotList.length; i++) {
+          var slot = slotList[i];
+          var hasSlot = slotsMap[slot] !== undefined;
+          var div = document.createElement('div');
+          div.className = 'slot';
+          div.textContent = slot;
+          if (hasSlot) {
+              div.classList.add('available');
+              div.onclick = (function(id, name) {
+                  return function() { selectTimeSlot(id, name); };
+              })(slotsMap[slot], slot);
+          } else {
+              div.classList.add('unavailable');
+          }
+          container.appendChild(div);
+      }
+  }
+
+  function selectTimeSlot(slotId, timeSlot) {
+      console.log("选中时段:", slotId, timeSlot);
+
+      var allSlots = document.querySelectorAll('.slot');
+      for (var i = 0; i < allSlots.length; i++) {
+          allSlots[i].classList.remove('selected');
+      }
+      if (event && event.target) {
+          event.target.classList.add('selected');
+      }
+
+      document.getElementById('selectedInfo').innerHTML = '📌 已选择：' + currentDate + ' ' + timeSlot;
+      document.getElementById('scheduleId').value = slotId;
+      document.getElementById('formSection').style.display = 'block';
+  }
+
+  if (dates.length > 0) {
+      renderDateHeader();
+      renderSlots();
+  } else {
+      document.getElementById('dateHeader').innerHTML = '<div style="padding:20px;text-align:center;">暂无日期数据</div>';
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>历史预约</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #f5f7fa; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+
+          /* 顶部导航栏 */
+        .counselor-navbar {
+            background: white;
+            padding: 12px 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .counselor-nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .counselor-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .counselor-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .counselor-nav-links a {
+            text-decoration: none;
+            color: #475569;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .counselor-nav-links a:hover {
+            color: #3b82f6;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 500;
+        }
+
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+
+        .page-header { margin-bottom: 24px; }
+        .page-header h1 { font-size: 28px; color: #1e293b; }
+
+        .tabs { display: flex; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid #eef2f6; }
+        .tab { padding: 12px 24px; text-decoration: none; color: #64748b; font-weight: 500; }
+        .tab.active { color: #3b82f6; border-bottom: 2px solid #3b82f6; }
+
+        .appointment-card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+
+        .appointment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+        .student-name { font-size: 16px; font-weight: 600; color: #1e293b; }
+        .appointment-time { color: #64748b; font-size: 13px; }
+
+        .status { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+        .status-approved { background: #dcfce7; color: #166534; }
+        .status-rejected { background: #fee2e2; color: #dc2626; }
+        .status-cancelled { background: #f1f5f9; color: #64748b; }
+        .status-completed { background: #dcfce7; color: #166534; }
+
+        .checkin-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; margin-left: 8px; }
+        .checkin-yes { background: #dcfce7; color: #166534; }
+        .checkin-no { background: #fee2e2; color: #dc2626; }
+
+        .reason-text { color: #475569; font-size: 14px; margin: 8px 0; }
+        .reject-reason { background: #fef2f2; padding: 8px 12px; border-radius: 8px; margin-top: 8px; font-size: 13px; color: #dc2626; }
+
+        .checkin-buttons { display: flex; gap: 12px; margin-top: 12px; }
+        .btn-checkin { background: #10b981; color: white; border: none; padding: 6px 16px; border-radius: 20px; cursor: pointer; font-size: 12px; }
+        .btn-checkin:hover { background: #059669; }
+        .btn-not-checkin { background: #ef4444; color: white; border: none; padding: 6px 16px; border-radius: 20px; cursor: pointer; font-size: 12px; }
+        .btn-not-checkin:hover { background: #dc2626; }
+
+        .alert { padding: 12px 16px; border-radius: 12px; margin-bottom: 20px; }
+        .alert-success { background: #dcfce7; color: #166534; }
+        .alert-error { background: #fee2e2; color: #dc2626; }
+
+        .empty-state { text-align: center; padding: 60px; color: #94a3b8; background: white; border-radius: 20px; }
+    </style>
+</head>
+<body>
+<!-- 导航栏 -->
+<nav class="counselor-navbar">
+    <div class="counselor-nav-container">
+        <div class="counselor-logo">
+            <span>咨询师工作台</span>
+        </div>
+        <div class="counselor-nav-links">
+            <a href="/counselor/dashboard">工作台</a>
+            <a href="/counselor/schedules">档期管理</a>
+            <a href="/counselor/appointments/pending">预约审核</a>
+            <a href="/counselor/profile">个人中心</a>
+
+            <a href="/logout" style="color: #ef4444;">退出</a>
+        </div>
+    </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1>📋 历史预约</h1>
+    </div>
+
+    <div class="tabs">
+        <a href="/counselor/appointments/pending" class="tab">待处理</a>
+        <a href="/counselor/appointments/history" class="tab active">历史记录</a>
+    </div>
+
+    <div th:if="${successMsg}" class="alert alert-success">✓ <span th:text="${successMsg}"></span></div>
+    <div th:if="${errorMsg}" class="alert alert-error">⚠ <span th:text="${errorMsg}"></span></div>
+
+    <div th:if="${appointments.empty}" class="empty-state">
+        <div style="font-size: 48px; margin-bottom: 16px;">📅</div>
+        <p>暂无历史预约记录</p>
+    </div>
+
+    <div th:each="app : ${appointments}" class="appointment-card">
+        <div class="appointment-header">
+            <span class="student-name" th:text="${app.studentName}"></span>
+            <span class="appointment-time" th:text="${app.appointmentTime}"></span>
+        </div>
+
+        <div class="reason-text"><strong>咨询事由：</strong> <span th:text="${app.reason != null && app.reason != '' ? app.reason : '未填写'}"></span></div>
+
+        <div>
+            <span class="status"
+                  th:classappend="${app.status == 'APPROVED'} ? 'status-approved' : (${app.status == 'REJECTED'} ? 'status-rejected' : (${app.status == 'CANCELLED'} ? 'status-cancelled' : 'status-completed'))"
+                  th:text="${app.status == 'APPROVED'} ? '已通过' : (${app.status == 'REJECTED'} ? '已拒绝' : (${app.status == 'CANCELLED'} ? '已取消' : '已完成'))">
+            </span>
+            <span th:if="${app.checkinStatus == 'CHECKED_IN'}" class="checkin-badge checkin-yes">已签到</span>
+            <span th:if="${app.checkinStatus == 'NOT_CHECKED'}" class="checkin-badge checkin-no">未签到</span>
+        </div>
+
+        <div th:if="${app.rejectReason}" class="reject-reason">
+            <strong>拒绝理由：</strong> <span th:text="${app.rejectReason}"></span>
+        </div>
+
+        <!-- 签到按钮（仅当天已通过的预约显示） -->
+        <div th:if="${app.canCheckin}" class="checkin-buttons">
+            <form th:action="@{/counselor/appointment/checkin/{id}(id=${app.id})}" method="post">
+                <button type="submit" class="btn-checkin">✓ 标记签到</button>
+            </form>
+            <form th:action="@{/counselor/appointment/not-checkin/{id}(id=${app.id})}" method="post">
+                <button type="submit" class="btn-not-checkin">✗ 标记未签到</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    setTimeout(function() {
+        var alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            alert.style.transition = 'opacity 0.5s ease';
+            alert.style.opacity = '0';
+            setTimeout(function() { if(alert.parentNode) alert.parentNode.removeChild(alert); }, 500);
+        });
+    }, 3000);
+</script>
+</body>
+</html>

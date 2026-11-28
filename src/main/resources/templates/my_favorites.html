@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的收藏</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="profile-body">
+<div class="profile-container">
+    <!-- 侧边栏 -->
+    <aside class="profile-sidebar">
+        <div class="avatar-section">
+            <div class="avatar-wrapper">
+                <img th:if="${user.avatar != null}" th:src="@{${user.avatar}}" alt="头像" class="avatar-img">
+                <div th:if="${user.avatar == null}" class="avatar-placeholder">
+                    <span th:text="${#strings.substring(user.username, 0, 1)}"></span>
+                </div>
+            </div>
+            <h3 th:text="${user.username}"></h3>
+            <form th:action="@{/student/upload-avatar}" method="post" enctype="multipart/form-data" class="avatar-upload-form">
+                <input type="file" name="avatarFile" accept="image/*" id="avatarInput" style="display:none">
+                <button type="button" class="btn-secondary btn-small" onclick="document.getElementById('avatarInput').click()">更换头像</button>
+                <button type="submit" class="btn-small" style="display:none">上传</button>
+            </form>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/student/profile" class="nav-link">基本信息</a>
+            <a href="/student/change-password" class="nav-link">修改密码</a>
+            <a href="/student/appointments" class="nav-link">我的预约</a>
+            <a href="/articles/my-favorites" class="nav-link active">我的收藏</a>
+            <a href="/assessment/history" class="nav-link">我的测评记录</a>
+            <a href="/" class="nav-link">返回首页</a>
+        </nav>
+    </aside>
+
+    <!-- 主内容 -->
+    <main class="profile-main">
+        <div class="profile-header">
+            <h1>我的收藏</h1>
+            <p>你收藏的心理科普文章</p>
+        </div>
+
+        <!-- 提示消息 -->
+        <div th:if="${param.unfavorited}" class="alert alert-success">✓ 已取消收藏</div>
+
+        <!-- 空状态 -->
+        <div th:if="${articles.empty}" class="empty-state" style="text-align: center; padding: 60px; background: #f8fafc; border-radius: 20px;">
+            <div style="font-size: 64px; margin-bottom: 16px;">📚</div>
+            <p style="color: #64748b; margin-bottom: 20px;">还没有收藏任何文章</p>
+            <a href="/articles" class="btn-primary" style="display: inline-block;">去浏览文章</a>
+        </div>
+
+        <!-- 文章列表 -->
+        <div th:unless="${articles.empty}">
+            <div class="favorites-list">
+                <div th:each="article : ${articles}" class="favorite-item">
+                    <div class="favorite-cover">
+                        <img th:if="${article.coverImage}" th:src="@{${article.coverImage}}" alt="封面">
+                        <div th:unless="${article.coverImage}" class="cover-placeholder">📖</div>
+                    </div>
+                    <div class="favorite-info">
+                        <div class="favorite-meta">
+                            <span class="article-category" th:text="${article.category}"></span>
+                            <span class="article-date" th:text="${#temporals.format(article.createTime, 'yyyy-MM-dd')}"></span>
+                            <span class="article-views">👁️ <span th:text="${article.viewCount}"></span></span>
+                        </div>
+                        <h3><a th:href="@{/articles/{id}(id=${article.id})}" th:text="${article.title}"></a></h3>
+                        <p class="article-summary" th:text="${article.summary}"></p>
+                        <div class="favorite-actions">
+                            <a th:href="@{/articles/{id}(id=${article.id})}" class="btn-read">阅读全文</a>
+                            <form th:action="@{/articles/unfavorite/{id}(id=${article.id})}" method="post"
+                                  onsubmit="return confirm('确定要取消收藏吗？');" style="display: inline;">
+                                <button type="submit" class="btn-unfavorite">取消收藏</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // 头像自动上传
+    document.getElementById('avatarInput')?.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            this.closest('form').submit();
+        }
+    });
+
+    // 自动消失的提示消息
+    document.addEventListener('DOMContentLoaded', function() {
+        var alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            setTimeout(function() {
+                alert.style.transition = 'opacity 0.5s ease';
+                alert.style.opacity = '0';
+                setTimeout(function() {
+                    if (alert.parentNode) alert.parentNode.removeChild(alert);
+                }, 500);
+            }, 3000);
+        });
+    });
+</script>
+
+<style>
+    /* 收藏列表样式 */
+    .favorites-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .favorite-item {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        gap: 20px;
+        border: 1px solid #eef2f6;
+        transition: all 0.2s;
+    }
+
+    .favorite-item:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        border-color: #cbd5e1;
+    }
+
+    .favorite-cover {
+        width: 120px;
+        height: 90px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+    .favorite-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .cover-placeholder {
+        font-size: 32px;
+        color: white;
+    }
+
+    .favorite-info {
+        flex: 1;
+    }
+
+    .favorite-meta {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 8px;
+        font-size: 12px;
+    }
+
+    .article-category {
+        background: #e0f2fe;
+        color: #0369a1;
+        padding: 2px 10px;
+        border-radius: 20px;
+    }
+
+    .article-date {
+        color: #94a3b8;
+    }
+
+    .article-views {
+        color: #94a3b8;
+    }
+
+    .favorite-info h3 {
+        font-size: 18px;
+        margin-bottom: 8px;
+    }
+
+    .favorite-info h3 a {
+        color: #1e293b;
+        text-decoration: none;
+    }
+
+    .favorite-info h3 a:hover {
+        color: #3b82f6;
+    }
+
+    .article-summary {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.5;
+        margin-bottom: 12px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .favorite-actions {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+    }
+
+    .btn-read {
+        color: #3b82f6;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .btn-read:hover {
+        text-decoration: underline;
+    }
+
+    .btn-unfavorite {
+        background: none;
+        border: none;
+        color: #ef4444;
+        cursor: pointer;
+        font-size: 13px;
+        padding: 0;
+    }
+
+    .btn-unfavorite:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+        .favorite-item {
+            flex-direction: column;
+        }
+        .favorite-cover {
+            width: 100%;
+            height: 150px;
+        }
+    }
+</style>
+</body>
+</html>

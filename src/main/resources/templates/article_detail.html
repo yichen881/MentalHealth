@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${article.title} + ' - 心理科普'">心理科普详情页面</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<!-- 导航栏（与列表页相同） -->
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="nav-logo">
+            <span class="logo-text">心理咨询</span>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">首页</a>
+            <a href="/articles" class="nav-link active">心理科普</a>
+            <a href="/counselors" class="nav-link">咨询师</a>
+            <a href="/assessment" class="nav-link">心理测评</a>
+            <div sec:authorize="isAnonymous()">
+                <a href="/login" class="nav-btn">登录</a>
+                <a href="/register" class="nav-btn-primary">注册</a>
+            </div>
+            <div sec:authorize="isAuthenticated()" class="nav-user">
+                <a href="/student/profile" class="nav-user-link">
+                    <span class="user-avatar-small" th:text="${#strings.substring(#authentication.name, 0, 1)}"></span>
+                    <span sec:authentication="name"></span>
+                </a>
+                <a href="/logout" class="nav-logout">退出</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- 文章详情 -->
+<main class="article-detail">
+    <div class="container">
+        <div class="detail-header">
+            <div class="detail-meta">
+                <span class="article-category" th:text="${article.category}"></span>
+                <span class="article-date" th:text="${#temporals.format(article.createTime, 'yyyy-MM-dd')}"></span>
+                <span class="article-views">👁️ <span th:text="${article.viewCount}"></span> 次阅读</span>
+            </div>
+            <h1 th:text="${article.title}"></h1>
+            <div class="detail-author" th:if="${article.author}">作者：<span th:text="${article.author}"></span></div>
+        </div>
+
+        <div class="detail-content" th:utext="${article.content}"></div>
+
+        <div class="detail-footer">
+            <a href="/articles" class="back-btn">← 返回列表</a>
+        </div>
+    </div>
+</main>
+
+<!-- 收藏和点赞区域 -->
+<div class="article-actions">
+    <button id="likeBtn" class="action-btn" th:classappend="${isLiked} ? 'active' : ''" onclick="toggleLike()">
+        <span id="likeIcon">❤️</span>
+        <span id="likeCount" th:text="${likeCount}">0</span>
+        <span>点赞</span>
+    </button>
+    <button id="favoriteBtn" class="action-btn" th:classappend="${isFavorited} ? 'active' : ''" onclick="toggleFavorite()">
+        <span id="favoriteIcon">⭐</span>
+        <span>收藏</span>
+    </button>
+</div>
+</body>
+</html>
+<script>
+    function toggleLike() {
+        fetch('/articles/like/' + [[${article.id}]], {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const likeBtn = document.getElementById('likeBtn');
+                    const likeCount = document.getElementById('likeCount');
+                    if (data.action === 'liked') {
+                        likeBtn.classList.add('active');
+                    } else {
+                        likeBtn.classList.remove('active');
+                    }
+                    likeCount.textContent = data.likeCount;
+                } else {
+                    alert(data.message);
+                }
+            });
+    }
+
+    function toggleFavorite() {
+        fetch('/articles/favorite/' + [[${article.id}]], {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const favoriteBtn = document.getElementById('favoriteBtn');
+                    if (data.action === 'favorited') {
+                        favoriteBtn.classList.add('active');
+                        alert('收藏成功');
+                    } else {
+                        favoriteBtn.classList.remove('active');
+                        alert('已取消收藏');
+                    }
+                } else {
+                    alert(data.message);
+                }
+            });
+    }
+</script>

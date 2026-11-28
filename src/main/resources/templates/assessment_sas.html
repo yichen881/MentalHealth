@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>焦虑自评量表(SAS)</title>
+  <style>
+    .container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+    .question-card { background: white; border-radius: 20px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .question-text { font-size: 18px; font-weight: 500; margin-bottom: 16px; }
+    .options { display: flex; gap: 20px; flex-wrap: wrap; }
+    .option { display: flex; align-items: center; gap: 8px; }
+    /* 按钮组 */
+    .button-group { display: flex; gap: 15px; margin-top: 20px; }
+    .btn-submit { background: #3b82f6; color: white; border: none; padding: 14px 32px; border-radius: 40px; cursor: pointer; font-size: 16px; }
+    .btn-cancel { background: #64748b; color: white; border: none; padding: 14px 32px; border-radius: 40px; cursor: pointer; font-size: 16px; text-decoration: none; }
+    .progress { background: #e2e8f0; border-radius: 10px; height: 8px; margin-bottom: 30px; }
+    .progress-bar { background: #3b82f6; border-radius: 10px; height: 100%; width: 0%; transition: width 0.3s; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>焦虑自评量表 (SAS)</h1>
+  <p>请根据过去一周的实际情况选择最符合您的选项</p>
+  <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+  <form id="assessmentForm" method="post" th:action="@{/assessment/sas/submit}">
+    <div id="questionsContainer"></div>
+
+    <!-- 按钮组：提交 + 取消 -->
+    <div class="button-group">
+      <button type="submit" class="btn-submit">提交测评</button>
+      <a th:href="@{/assessment}" class="btn-cancel">取消测评</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  // SAS 20题
+  const questions = [
+    "我感到比往常更加神经过敏和焦虑",
+    "我无缘无故感到心慌",
+    "我容易心烦意乱或感到恐慌",
+    "我觉得我可能将要发疯",
+    "我觉得一切都很好，也不会发生什么不幸",
+    "我的手脚发抖打颤",
+    "我因为头痛、颈痛和背痛而苦恼",
+    "我感到容易衰弱和疲乏",
+    "我觉得心平气和，并且容易安静坐着",
+    "我觉得心跳很快",
+    "我因为一阵阵头晕而苦恼",
+    "我有晕倒发作或觉得要晕倒似的",
+    "我呼气吸气都感到很容易",
+    "我的手脚麻木和刺痛",
+    "我因为胃痛和消化不良而苦恼",
+    "我常常要小便",
+    "我的手脚常常是干燥温暖的",
+    "我脸红发热",
+    "我容易入睡并且一夜睡得很好",
+    "我做恶梦"
+  ];
+
+  // SAS 反向计分题号
+  const reverseIndexes = [4,8,12,16,18];
+
+  function renderQuestions() {
+    const container = document.getElementById('questionsContainer');
+    container.innerHTML = '';
+    questions.forEach((q, idx) => {
+      const div = document.createElement('div');
+      div.className = 'question-card';
+      div.innerHTML = `
+                    <div class="question-text">${idx + 1}. ${q}</div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q${idx}" value="1" required> 没有或很少时间</label>
+                        <label class="option"><input type="radio" name="q${idx}" value="2"> 小部分时间</label>
+                        <label class="option"><input type="radio" name="q${idx}" value="3"> 相当多时间</label>
+                        <label class="option"><input type="radio" name="q${idx}" value="4"> 绝大部分或全部时间</label>
+                    </div>
+                `;
+      container.appendChild(div);
+    });
+    const inputs = document.querySelectorAll('input[type="radio"]');
+    inputs.forEach(input => input.addEventListener('change', updateProgress));
+  }
+
+  function updateProgress() {
+    const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+    const percent = (answered / questions.length) * 100;
+    document.getElementById('progressBar').style.width = percent + '%';
+  }
+
+  document.getElementById('assessmentForm').addEventListener('submit', function(e) {
+    const scores = [];
+    for (let i = 0; i < questions.length; i++) {
+      const selected = document.querySelector(`input[name="q${i}"]:checked`);
+      if (!selected) {
+        e.preventDefault();
+        alert(`请回答第 ${i+1} 题`);
+        return;
+      }
+      let val = parseInt(selected.value);
+      if (reverseIndexes.includes(i)) {
+        val = 5 - val;
+      }
+      scores.push(val);
+    }
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'scores';
+    input.value = scores.join(',');
+    this.appendChild(input);
+  });
+
+  renderQuestions();
+</script>
+</body>
+</html>
