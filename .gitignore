@@ -36,3 +36,6 @@ frontend/node_modules/
 frontend/dist/
 node_modules/
 .env
+
+# 用户上传的头像等文件（运行期生成，不纳入版本库）
+src/main/resources/static/uploads/avatars/
