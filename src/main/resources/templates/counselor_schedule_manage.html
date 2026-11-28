@@ -241,11 +241,16 @@
         }
     }
 
+    function csrfToken() {
+        const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+        return match ? decodeURIComponent(match[1]) : '';
+    }
+
     // 添加档期
     function addSlot(timeSlot) {
     fetch('/counselor/schedules/add', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-XSRF-TOKEN': csrfToken() },
         body: 'date=' + encodeURIComponent(currentDate) + '&timeSlot=' + encodeURIComponent(timeSlot)
     }).then(r => r.json()).then(data => {
         if (data.success) {
@@ -265,7 +270,7 @@
     // 删除档期
     function deleteSlot(slotId, timeSlot) {
         if (!confirm('确定要删除这个档期吗？')) return;
-        fetch('/counselor/schedules/delete/' + slotId, { method: 'POST' })
+        fetch('/counselor/schedules/delete/' + slotId, { method: 'POST', headers: { 'X-XSRF-TOKEN': csrfToken() } })
         .then(response => response.json())
         .then(data => {
             if (data.success) {

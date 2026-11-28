@@ -8,14 +8,42 @@ import type {
   Schedule,
 } from './types'
 
+const CSRF_HEADER = 'X-XSRF-TOKEN'
+
+function readCsrfToken(): string {
+  const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/)
+  return match ? decodeURIComponent(match[1]) : ''
+}
+
+async function ensureCsrfToken(): Promise<string> {
+  let token = readCsrfToken()
+  if (!token) {
+    // 通过一个 GET 请求让后端写入 XSRF-TOKEN Cookie
+    await fetch('/api/auth/me', { credentials: 'include' }).catch(() => undefined)
+    token = readCsrfToken()
+  }
+  return token
+}
+
 async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
+  const method = (options.method ?? 'GET').toUpperCase()
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(options.headers as Record<string, string> | undefined),
+  }
+
+  if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+    const token = await ensureCsrfToken()
+    if (token) {
+      headers[CSRF_HEADER] = token
+    }
+  }
+
   const response = await fetch(url, {
     credentials: 'include',
     ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers ?? {}),
-    },
+    method,
+    headers,
   })
 
   if (!response.ok) {

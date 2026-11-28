@@ -70,10 +70,15 @@
 </body>
 </html>
 <script>
+    function csrfToken() {
+        const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+        return match ? decodeURIComponent(match[1]) : '';
+    }
+
     function toggleLike() {
         fetch('/articles/like/' + [[${article.id}]], {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' }
+            headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': csrfToken() }
         })
             .then(response => response.json())
             .then(data => {
@@ -95,7 +100,7 @@
     function toggleFavorite() {
         fetch('/articles/favorite/' + [[${article.id}]], {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' }
+            headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': csrfToken() }
         })
             .then(response => response.json())
             .then(data => {
